@@ -1,10 +1,11 @@
 """Aggregate first-move self-play logs into results/pie_all_firstmoves.csv (+ .md), then draw the figure.
 
-Reads every results/pie_firstmove*.jsonl (written by run_pie_firstmove.py), removes duplicate
+Reads every results/pie_firstmove*.jsonl or .jsonl.gz (written by run_pie_firstmove.py), removes duplicate
 prefixes across files/workers, and needs results/check_first_move_pie.json for the eval column.
 Usage: python experiments/analyze_pie_all.py
 """
 import csv
+import gzip
 import json
 import glob
 import os
@@ -36,8 +37,11 @@ def jname(usi):
 def main():
     evals = {m: cp for m, cp, u in json.load(open(os.path.join(RES, "check_first_move_pie.json")))}
     by, seen, dup = defaultdict(list), set(), 0
-    for fn in sorted(glob.glob(os.path.join(RES, "pie_firstmove*.jsonl"))):
-        for l in open(fn):
+    files = sorted(glob.glob(os.path.join(RES, "pie_firstmove*.jsonl")))
+    files += [f for f in sorted(glob.glob(os.path.join(RES, "pie_firstmove*.jsonl.gz")))
+              if f[:-3] not in files]
+    for fn in files:
+        for l in (gzip.open(fn, "rt") if fn.endswith(".gz") else open(fn)):
             r = json.loads(l)
             k = " ".join(r["prefix"])
             if k in seen:

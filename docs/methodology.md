@@ -40,10 +40,16 @@ python tools/extract_nn_from_cpp.py suisho5_20211123.halfkp.nnue.cpp.gz eval/nn.
    python experiments/run_pie_firstmove.py ENGINE EVALDIR results/pie_firstmove_all.jsonl \
        6i7h,5i5h,4i5h,3i3h,9g9f,6g6f,3i4h,4g4f,5i4h,4i3h,6i6h,3g3f,5g5f,7i7h,2h3h,2h5h,2h4h,2h6h,9i9h,6i5h,2h7h,2h1h,8g8f 60
    ```
+   **主結果（30手×1,000局）** はクラウドの CPU マシンで一括実行した。新しい Linux マシンで次の1行を実行すると、依存のインストール、やねうら王（c779cd8）のビルド、評価関数の取り出しと md5 照合、30手×1,000局の対局までを自動で行う（`experiments/runpod/bootstrap.sh`）。
+   ```bash
+   bash experiments/runpod/bootstrap.sh 1000 30000   # 1手あたり局数, ノード数
+   ```
+   実行条件（2026-12-23）: RunPod CPU Pod、Compute-Optimized 8 vCPU（AMD EPYC 9655P）、イメージ runpod/base:3.1.1-ubuntu2404、並列8。30,000局に約4時間、費用約1.2ドル。出力は `results/pie_firstmove_pod.jsonl(.gz)`。
+   以下の2回は予備実験（11月、ローカル2コア）。
 3. **集計**: 同じ手順（7手目まで）の重複を除き、初手ごとに先手の平均得点と95%信頼区間（正規近似）を出す。
    `python experiments/analyze_pie_all.py` → `results/pie_all_firstmoves.csv / .md`、`results/figures/pie_all_firstmoves.png`
 
-所要時間の目安: 2コアで約2.5時間（計2,080局、重複68局を除き2,012局）。
+予備実験の所要時間の目安: 2コアで約2.5時間（計2,080局、重複68局を除き2,012局）。
 
 ## 4. 実験B：原案 v0.1 の予備実験
 
